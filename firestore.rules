@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /portfolios/adrib {
+      // Portfolio website সবার জন্য readable
+      allow get: if true;
+
+      // শুধু নির্ধারিত Admin UID create/update করতে পারবে
+      allow create, update: if request.auth != null
+        && request.auth.uid == "G2QevhjYWvW1Syulx5qB74WgLzH2";
+
+      // Delete ও list access বন্ধ
+      allow delete, list: if false;
+    }
+
+    match /portfolios/sajin {
+      // Portfolio website সবার জন্য readable
+      allow get: if true;
+
+      // শুধু নির্ধারিত Admin UID create/update করতে পারবে
+      allow create, update: if request.auth != null
+        && request.auth.uid == "G2QevhjYWvW1Syulx5qB74WgLzH2";
+
+      // Delete ও list access বন্ধ
+      allow delete, list: if false;
+    }
+
+    // অন্য সব collection/document বন্ধ
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

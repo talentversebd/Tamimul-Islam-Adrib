@@ -1,0 +1,30 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /portfolio/adrib/{fileName} {
+      // Portfolio visitor-রা ছবি দেখতে পারবে
+      allow read: if true;
+
+      // শুধু Admin UID ছবি upload/update/delete করতে পারবে
+      allow write: if request.auth != null
+        && request.auth.uid == "G2QevhjYWvW1Syulx5qB74WgLzH2"
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /portfolio/sajin/{fileName} {
+      // Portfolio visitor-রা ছবি দেখতে পারবে
+      allow read: if true;
+
+      // শুধু Admin UID ছবি upload/update/delete করতে পারবে
+      allow write: if request.auth != null
+        && request.auth.uid == "G2QevhjYWvW1Syulx5qB74WgLzH2"
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

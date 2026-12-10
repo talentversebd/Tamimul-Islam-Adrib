@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portfolio Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Hind Siliguri",sans-serif;background:#0a0b08;color:#eee8e4;line-height:1.6}
+main{max-width:640px;margin:auto;padding:24px 16px}
+label{display:block;margin:16px 0 4px;font-weight:600}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #5a5f40;background:#2a2a2a;color:#fff;font:inherit}
+button{margin-top:24px;width:100%;padding:13px;border:0;border-radius:99px;background:#aca97c;color:#140d09;font:700 16px system-ui;cursor:pointer}
+small{display:block;color:#bdb6b1;margin-bottom:4px}
+h2{font-size:18px;margin:34px 0 0;color:#d2cda7;border-bottom:1px solid #33372a;padding-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Portfolio Admin</h1>
+<p id="msg" role="status">লোড হচ্ছে...</p>
+<form id="login" hidden>
+<label for="user">Admin Email</label><input id="user" type="email" autocomplete="username" required>
+<label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+<button>Log In</button>
+</form>
+<form id="f" hidden>
+<h2>মূল তথ্য</h2>
+<label for="name">নাম</label><input id="name" required>
+<label for="role">পদ (Home ও Intro-তে দেখায়)</label><input id="role">
+<label for="photo">ছবির ফাইলের নাম</label><small>যেমন: photo.jpg (repo-তে আপলোড করা)</small><input id="photo">
+<label for="tagline">Home-এর ছোট বাক্য</label><input id="tagline">
+<label for="about">About</label><textarea id="about" rows="5"></textarea>
+<label for="cv">CV ফাইলের নাম বা লিংক</label><small>যেমন: cv.pdf (repo-তে আপলোড করা) — খালি থাকলে বাটন আসবে না</small><input id="cv">
+<label for="stats">Home-এর সংখ্যা (সর্বোচ্চ ৪টি)</label><small>প্রতি লাইনে একটি: সংখ্যা | লেখা — যেমন: 50+ | Events</small><textarea id="stats" rows="3"></textarea>
+
+<h2>TalentVerse Bangladesh</h2>
+<label for="tvRole">TVBD-তে পদ</label><input id="tvRole" placeholder="যেমন: Director">
+<label for="tvDept">TVBD-তে বিভাগ</label><input id="tvDept" placeholder="ঐচ্ছিক">
+<label for="tvDesc">TVBD-তে কাজের বর্ণনা</label><textarea id="tvDesc" rows="3"></textarea>
+<label for="experience">অন্যান্য অভিজ্ঞতা</label><small>প্রতি লাইনে একটি: সাল | পদ/প্রতিষ্ঠান | বিবরণ</small><textarea id="experience" rows="3"></textarea>
+
+<h2>অন্যান্য সেকশন (খালি থাকলে সেকশন দেখাবে না)</h2>
+<label for="education">Education</label><small>প্রতি লাইনে একটি: সাল | প্রতিষ্ঠান | বিবরণ</small><textarea id="education" rows="4"></textarea>
+<label for="projects">Projects / Work</label><small>প্রতি লাইনে একটি: নাম | বিবরণ | লিংক (লিংক ঐচ্ছিক)</small><textarea id="projects" rows="4"></textarea>
+<label for="skills">Skills</label><small>প্রতি লাইনে একটি</small><textarea id="skills" rows="4"></textarea>
+<label for="achievements">Achievements</label><small>প্রতি লাইনে একটি: সাল | অর্জন | বিবরণ</small><textarea id="achievements" rows="4"></textarea>
+<label for="gallery">Gallery</label><small>প্রতি লাইনে একটি: ছবির ফাইলের নাম | ক্যাপশন (ছবি repo-তে আপলোড করা)</small><textarea id="gallery" rows="4"></textarea>
+<label for="testimonials">Testimonials</label><small>প্রতি লাইনে একটি: মন্তব্য | নাম | পরিচয়</small><textarea id="testimonials" rows="4"></textarea>
+
+<h2>Contact</h2>
+<label for="email">Email</label><input id="email" type="email">
+<label for="phone">Phone</label><input id="phone" placeholder="8801XXXXXXXXX">
+<label for="whatsapp">WhatsApp নম্বর</label><small>দেশের কোডসহ, যেমন: 8801XXXXXXXXX</small><input id="whatsapp">
+<label for="facebook">Facebook লিংক</label><input id="facebook" type="url" placeholder="https://">
+<label for="linkedin">LinkedIn লিংক</label><input id="linkedin" type="url" placeholder="https://">
+<label for="instagram">Instagram লিংক</label><input id="instagram" type="url" placeholder="https://">
+<label for="youtube">YouTube লিংক</label><input id="youtube" type="url" placeholder="https://">
+<label for="x">X (Twitter) লিংক</label><input id="x" type="url" placeholder="https://">
+<h2>Section সাজানো</h2>
+<small>↑ ↓ চেপে ক্রম বদলান। টিক তুলে দিলে সেই অংশ ওয়েবসাইটে দেখাবে না। Save চাপলে চালু হবে।</small>
+<div id="layout"></div>
+<button id="save">Save</button>
+<button type="button" id="out">Log Out</button>
+</form>
+</main>
+<script src="data.js"></script>
+<script type="module">
+const $=i=>document.getElementById(i);
+const say=t=>$("msg").textContent=t;
+const text=["name","role","photo","tagline","about","cv"];
+const links=["email","phone","whatsapp","facebook","linkedin","instagram","youtube","x"];
+const SECS=[["about","About"],["education","Education"],["experience","Organization & Experience"],["projects","Projects & Work"],["skills","Skills"],["achievements","Achievements"],["gallery","Gallery"],["testimonials","Testimonials"],["contact","Contact"]];
+let LAY=[];
+function fillLayout(l){
+  const ids=SECS.map(s=>s[0]),saved=(l&&Array.isArray(l.order)?l.order:[]).filter(x=>ids.includes(x));
+  const ord=[...new Set([...saved,...ids])],hid=l&&Array.isArray(l.hidden)?l.hidden:[];
+  LAY=ord.map(id=>({id,show:!hid.includes(id)}));drawLayout();
+}
+function drawLayout(){
+  const box=$("layout");box.textContent="";
+  LAY.forEach((x,i)=>{
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;border:1px solid #33372a;border-radius:10px;background:#14160f";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=x.show;cb.style.cssText="width:22px;height:22px;flex:none";
+    cb.onchange=()=>{x.show=cb.checked;nm.style.opacity=x.show?1:.45};
+    const nm=document.createElement("span");nm.textContent=SECS.find(s=>s[0]===x.id)[1];nm.style.cssText="flex:1;font-weight:600";nm.style.opacity=x.show?1:.45;
+    const mk=(t,d)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.style.cssText="margin:0;width:46px;padding:8px 0;font-size:16px";
+      b.disabled=(d<0&&i===0)||(d>0&&i===LAY.length-1);b.onclick=()=>{const j=i+d;[LAY[i],LAY[j]]=[LAY[j],LAY[i]];drawLayout()};return b};
+    row.append(cb,nm,mk("↑",-1),mk("↓",1));box.append(row);
+  });
+}
+/* list fields: [firestore keys in line order, key used when the line has only one part] */
+const LISTS={
+  education:[["year","title","note"],"title"],
+  achievements:[["year","title","note"],"title"],
+  experience:[["year","title","note"],"title"],
+  projects:[["title","note","link"],"title"],
+  gallery:[["src","caption"],"src"],
+  testimonials:[["quote","name","role"],"quote"],
+  stats:[["value","label"],"value"]
+};
+function fill(m){
+  text.forEach(k=>$(k).value=m[k]||"");
+  links.forEach(k=>$(k).value=m.contact?.[k]||"");
+  $("tvRole").value=m.tvbd?.role||"";$("tvDept").value=m.tvbd?.department||"";$("tvDesc").value=m.tvbd?.description||"";
+  $("skills").value=(m.skills||[]).join("\n");
+  fillLayout(m.layout);
+  Object.entries(LISTS).forEach(([k,[keys]])=>$(k).value=(m[k]||[]).map(x=>keys.map(c=>x[c]||"").join(" | ").replace(/(\s*\|\s*)+$/,"")).join("\n"));
+}
+const lines=k=>$(k).value.split("\n").map(s=>s.trim()).filter(Boolean);
+function read(){
+  const d={contact:{}};
+  text.forEach(k=>d[k]=$(k).value.trim());
+  links.forEach(k=>d.contact[k]=$(k).value.trim());
+  d.tvbd={role:$("tvRole").value.trim(),department:$("tvDept").value.trim(),description:$("tvDesc").value.trim()};
+  d.skills=lines("skills");
+  d.layout={order:LAY.map(x=>x.id),hidden:LAY.filter(x=>!x.show).map(x=>x.id)};
+  Object.entries(LISTS).forEach(([k,[keys,single]])=>d[k]=lines(k).map(l=>{
+    const p=l.split("|").map(s=>s.trim()),o={};keys.forEach(c=>o[c]="");
+    if(p.length===1){o[single]=p[0];return o}
+    keys.forEach((c,i)=>o[c]=i===keys.length-1?p.slice(i).join(" | "):(p[i]||""));
+    return o;
+  }));
+  return d;
+}
+try{
+  const {firebaseConfig,MEMBER_ID,SDK}=await import("./firebase-config.js");
+  const [{initializeApp},au,fs]=await Promise.all(["app","auth","firestore"].map(n=>import(SDK+"firebase-"+n+".js")));
+  const app=initializeApp(firebaseConfig),auth=au.getAuth(app);
+  const ref=fs.doc(fs.getFirestore(app),"portfolios",MEMBER_ID);
+  $("login").onsubmit=async e=>{
+    e.preventDefault();say("লগইন হচ্ছে...");
+    try{await au.signInWithEmailAndPassword(auth,$("user").value,$("pass").value);$("pass").value=""}
+    catch(err){say("লগইন হয়নি: "+err.code)}
+  };
+  $("out").onclick=()=>au.signOut(auth);
+  $("f").onsubmit=async e=>{
+    e.preventDefault();$("save").disabled=true;say("Save হচ্ছে...");
+    try{await fs.setDoc(ref,read());say("✅ Save হয়েছে।")}
+    catch(err){say("❌ Save হয়নি: "+err.code)}
+    $("save").disabled=false;scrollTo(0,0);
+  };
+  au.onAuthStateChanged(auth,async user=>{
+    $("login").hidden=!!user;$("f").hidden=true;
+    if(!user){say("Admin অ্যাকাউন্ট দিয়ে লগইন করুন।");return}
+    try{
+      const s=await fs.getDoc(ref);
+      fill(s.exists()?s.data():M);$("f").hidden=false;say("তথ্য বদলে Save চাপুন।");
+    }catch(err){say("তথ্য লোড হয়নি: "+err.code+" (পেজ রিফ্রেশ করুন)")}
+  });
+}catch(err){say("Firebase লোড হয়নি। ইন্টারনেট সংযোগ দেখে রিফ্রেশ করুন।");console.error(err)}
+</script>
+</body>
+</html>
